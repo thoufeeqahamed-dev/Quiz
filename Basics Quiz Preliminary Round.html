@@ -1,0 +1,566 @@
+<style>
+  * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #185FA5, #0C447C);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* MAIN CONTAINER */
+#quiz-root {
+  width: 95%;
+  max-width: 420px;
+  margin: auto;
+}
+
+/* HEADER CENTER FIX */
+.header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.header h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.header p {
+  font-size: 13px;
+  color: #dbeafe;
+}
+
+/* CARD DESIGN */
+.question-card,
+.result-card,
+.lb-card,
+.modal {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 1.4rem;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* MODAL CENTER */
+.modal-backdrop {
+  background: rgba(0,0,0,0.6);
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* INPUT STYLE */
+.modal input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.modal input:focus {
+  border-color: #185FA5;
+  outline: none;
+}
+
+/* BUTTONS */
+.btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  background: #e5e7eb;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn:hover {
+  transform: scale(1.05);
+}
+
+.btn-primary {
+  background: #185FA5;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #0C447C;
+}
+
+/* OPTIONS */
+.option-btn {
+  background: #f3f4f6;
+  border-radius: 10px;
+  padding: 12px;
+  border: none;
+  text-align: left;
+  transition: 0.2s;
+}
+
+.option-btn:hover {
+  background: #e0ecff;
+}
+
+/* PROGRESS BAR */
+.progress-bar-wrap {
+  background: #e5e7eb;
+  height: 6px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.progress-bar-fill {
+  height: 6px;
+  border-radius: 10px;
+  background: #185FA5;
+}
+
+/* TIMER */
+.timer-chip {
+  background: #eef2ff;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+/* START SCREEN CENTER */
+#start-screen {
+  text-align: center;
+}
+
+/* RULE BOX */
+.rules-box {
+  text-align: left;
+  margin: 1rem 0;
+  background: #f9fafb;
+  padding: 1rem;
+  border-radius: 12px;
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 480px) {
+
+  body {
+    padding: 10px;
+  }
+
+  #quiz-root {
+    width: 100%;
+  }
+
+  .modal {
+    width: 100%;
+    margin: 10px;
+  }
+
+  .question-card {
+    padding: 1rem;
+  }
+
+  .header h2 {
+    font-size: 18px;
+  }
+
+  .btn {
+    width: 100%;
+  }
+
+  .nav-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+}
+</style>
+
+
+<div id="quiz-root">
+  <div id="modal-screen">
+    <div class="modal-backdrop">
+      <div class="modal">
+        <center>
+        <div class="modal-logo">BASICS'26</div>
+        <h2>Welcome, Participant!</h2>
+        <p>M.A.M School of Engineering<br>Department of Science &amp; Humanities</p>
+        </center>
+        <!-- <div class="modal-pills">
+          <span class="domain-badge d-maths">Mathematics</span>
+          <span class="domain-badge d-physics">Physics</span>
+          <span class="domain-badge d-chemistry">Chemistry</span>
+          <span class="domain-badge d-english">English</span>
+          <span class="domain-badge d-tamil">Tamil</span>
+        </div>-->
+        <input type="text" id="name-input" placeholder="Enter your full name" maxlength="40" autocomplete="off" />
+        <input type="text" id="team-input" placeholder="Enter your team / roll number" maxlength="30" autocomplete="off" />
+        <div class="modal-err" id="modal-err" style="display:none;"></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="submitName()">Continue to Quiz</button>
+      </div>
+    </div>
+  </div>
+  <div id="start-screen" style="display:none;">
+    <div class="header">
+      <h2>BASICS'26 — Preliminary Quiz</h2>
+      <p id="welcome-name" style="font-size:14px; color:var(--color-text-primary); font-weight:500;"></p>
+    </div>
+    <div class="rules-box">
+      <h3>Security rules</h3>
+      <div class="rule-item"><span class="rule-icon">» </span>Do not switch tabs or minimize — flagged instantly</div>
+      <div class="rule-item"><span class="rule-icon">» </span>Right-click and text selection are disabled</div>
+      <div class="rule-item"><span class="rule-icon">» </span>Copy / paste / screenshot shortcuts are blocked</div>
+      <div class="rule-item"><span class="rule-icon">» </span>3 tab-switch violations = automatic disqualification</div>
+      <div class="rule-item"><span class="rule-icon">» </span>Timer auto-submits when 45 seconds expire</div>
+      <div class="rule-item"><span class="rule-icon">» </span>Scores are saved to the shared leaderboard</div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="startQuiz()">Accept &amp; Start Quiz</button>
+      <button class="btn" onclick="showLeaderboard(true)">View Leaderboard</button>
+    </div>
+  </div>
+  <div id="quiz-screen" style="display:none;"></div>
+  <div id="result-screen" style="display:none;"></div>
+  <div id="lb-screen" style="display:none;"></div>
+</div>
+
+<script>
+const questions = [
+  {domain:"Maths",badge:"d-maths",q:"If a number is multiplied by 2 and then 3 is added, the result is 11. What is the number?",opts:["3","4","5","6"],ans:1,exp:"4 × 2 + 3 = 11."},
+  {domain:"Maths",badge:"d-maths",q:"What is the value of π (pi) up to two decimal places?",opts:["3.14","3.41","2.14","3.12"],ans:0,exp:"π ≈ 3.14 (up to two decimal places)."},
+  {domain:"Maths",badge:"d-maths",q:"A train travels 120 km in 2 hours. What is its speed?",opts:["50 km/h","60 km/h","70 km/h","80 km/h"],ans:1,exp:"Speed = Distance / Time = 120 / 2 = 60 km/h."},
+  {domain:"Maths",badge:"d-maths",q:"Which of the following best describes a mathematical model?",opts:["A physical replica of an object","A set of equations that represent a real-world situation","A graph drawn on paper","A calculator program"],ans:1,exp:"A mathematical model is a set of equations that represent a real-world situation."},
+  {domain:"Maths",badge:"d-maths",q:"Simple interest on ₹1000 at 10% per year for 2 years is:",opts:["₹100","₹150","₹200","₹250"],ans:2,exp:"SI = (P × R × T) / 100 = (1000 × 10 × 2) / 100 = ₹200."},
+  {domain:"Maths",badge:"d-maths",q:"What type of graph is used to show how population grows over time?",opts:["Bar graph","Pie chart","Line graph","Histogram"],ans:2,exp:"Line graphs show trends and changes over time."},
+  {domain:"Physics",badge:"d-physics",q:"Which of the following is an example of AI being used as a tool in physics research?",opts:["Using a calculator to add numbers","Using machine learning to analyse experimental data","Drawing diagrams by hand","Reading a textbook"],ans:1,exp:"Machine learning is used to analyse large volumes of experimental data in physics research."},
+  {domain:"Physics",badge:"d-physics",q:"What does a quantum computer use instead of classical bits?",opts:["Pixels","Neurons","Qubits","Bytes"],ans:2,exp:"Quantum computers use qubits, which can exist in multiple states simultaneously."},
+  {domain:"Physics",badge:"d-physics",q:"Which of the following is a renewable source of energy?",opts:["Coal","Petroleum","Solar energy","Natural gas"],ans:2,exp:"Solar energy is naturally replenished and does not deplete."},
+  {domain:"Physics",badge:"d-physics",q:"What is the unit of electrical energy commonly used in households?",opts:["Watt","Joule","Kilowatt-hour (kWh)","Ampere"],ans:2,exp:"Electricity bills are measured in kWh (Kilowatt-hour)."},
+  {domain:"Physics",badge:"d-physics",q:"Which energy trend involves capturing energy from ocean waves?",opts:["Wind energy","Tidal/wave energy","Geothermal energy","Biomass energy"],ans:1,exp:"Wave and tidal power harness the ocean's motion."},
+  {domain:"Physics",badge:"d-physics",q:"Which of the following best describes quantum computing?",opts:["A very fast traditional computer","A computer that uses quantum mechanical phenomena to process information","A computer that works only in space","A computer without a keyboard"],ans:1,exp:"Quantum computing uses quantum mechanical phenomena such as superposition and entanglement to process information."},
+  {domain:"Chemistry",badge:"d-chemistry",q:"Which of the following is a main cause of plastic pollution in the environment?",opts:["Overuse of paper","Single-use plastics that are not biodegradable","Excessive use of glass","Metal waste"],ans:1,exp:"Single-use plastics are not biodegradable and accumulate in the environment, causing pollution."},
+  {domain:"Chemistry",badge:"d-chemistry",q:"What is the main gas produced when hydrogen is used as a fuel?",opts:["Carbon dioxide","Nitrogen","Water vapour","Sulphur dioxide"],ans:2,exp:"Burning hydrogen produces only water vapour, making it a clean fuel."},
+  {domain:"Chemistry",badge:"d-chemistry",q:"Baking soda (sodium bicarbonate) is used in cooking because it:",opts:["Adds colour to food","Produces CO₂ gas that makes dough rise","Acts as a preservative","Adds protein to food"],ans:1,exp:"Baking soda reacts to produce CO₂ gas, which makes dough rise."},
+  {domain:"Chemistry",badge:"d-chemistry",q:"What is the chemical formula of water?",opts:["HO","H₂O","H₂O₂","OH"],ans:1,exp:"Water is made of two hydrogen atoms and one oxygen atom: H₂O."},
+  {domain:"Chemistry",badge:"d-chemistry",q:"Which of the following is an example of a green energy source that uses chemistry?",opts:["Petrol","Hydrogen fuel cells","Diesel","Coal power"],ans:1,exp:"Hydrogen fuel cells produce electricity through a chemical reaction with no harmful emissions."},
+  {domain:"Chemistry",badge:"d-chemistry",q:"What happens when acid and base react together?",opts:["They produce a gas only","They form salt and water (neutralisation)","They form a metal","Nothing happens"],ans:1,exp:"Acid + Base → Salt + Water. This is called a neutralisation reaction."},
+  {domain:"English",badge:"d-english",q:"Which of the following is an example of AI influencing creative writing?",opts:["A student writing an essay by hand","A spell-checker correcting grammar","An AI tool generating a poem or story","A teacher grading papers"],ans:2,exp:"AI tools that generate poems or stories are examples of AI influencing creative writing."},
+  {domain:"English",badge:"d-english",q:"What does the word 'viral' mean in the context of social media?",opts:["Related to a computer virus","Spreading rapidly and widely among users","A type of video format","A private message"],ans:1,exp:"'Viral' in social media means content that spreads rapidly and widely among users."},
+  {domain:"English",badge:"d-english",q:"Which literary device involves telling a story using letters, diary entries, or messages?",opts:["Flashback","Metaphor","Epistolary technique","Alliteration"],ans:2,exp:"The epistolary technique uses letters, diary entries, or messages as the narrative form."},
+  {domain:"English",badge:"d-english",q:"What is 'clickbait' in modern English usage?",opts:["A type of fishing technique","Misleading or sensational headlines designed to attract clicks","A programming language","A type of advertisement on TV"],ans:1,exp:"Clickbait refers to misleading or sensational headlines designed to attract users to click on them."},
+  {domain:"English",badge:"d-english",q:"The phrase 'the camera never lies' is an example of which figure of speech?",opts:["Simile","Hyperbole","Personification","Irony"],ans:3,exp:"Cameras and photos can be edited or misleading, making this phrase ironic."},
+  {domain:"English",badge:"d-english",q:"Which of the following new words was added to dictionaries due to social media influence?",opts:["Telephone","Selfie","Newspaper","Library"],ans:1,exp:"'Selfie' originated from social media culture and is now in the Oxford dictionary."},
+  {domain:"Tamil",badge:"d-tamil",q:"வேளாண்மையில் ட்ரோன் (Drone) பயன்படுத்துவதன் முக்கிய நோக்கம் என்ன?",opts:["பயிர்களுக்கு தண்ணீர் மட்டும் பாய்ச்சுவது","பூச்சிக்கொல்லி தெளிப்பு மற்றும் பயிர் கண்காணிப்பு","மண்ணை உழுவது","விதைகளை அறுவடை செய்வது"],ans:1,exp:"வேளாண்மையில் ட்ரோன்கள் பூச்சிக்கொல்லி தெளிப்பு மற்றும் பயிர் கண்காணிப்புக்கு பயன்படுகின்றன."},
+  {domain:"Tamil",badge:"d-tamil",q:"மின்சார வாகனம் (Electric Vehicle) இயங்குவதற்கு எதை பயன்படுத்துகிறது?",opts:["பெட்ரோல்","டீசல்","மின்கலம் (Battery)","சூரிய ஒளி மட்டும்"],ans:2,exp:"மின்சார வாகனங்கள் சார்ஜ் செய்யப்பட்ட மின்கலத்தின் மூலம் இயங்குகின்றன."},
+  {domain:"Tamil",badge:"d-tamil",q:"இயற்கை வேளாண்மையில் எதை பயன்படுத்துவதை தவிர்க்கின்றனர்?",opts:["மழை நீர்","இரசாயன உரங்கள் மற்றும் பூச்சிக்கொல்லிகள்","கரிம உரம்","சூரிய ஒளி"],ans:1,exp:"இயற்கை வேளாண்மையில் இரசாயன உரங்கள் மற்றும் பூச்சிக்கொல்லிகளை தவிர்க்கின்றனர்."},
+  {domain:"Tamil",badge:"d-tamil",q:"மின்சார வாகனங்களில் சார்ஜிங் நேரத்தை குறைக்க பயன்படும் முறை எது?",opts:["சாதாரண சார்ஜிங்","விரைவு சார்ஜிங் (Fast Charging)","சூரிய சார்ஜிங் மட்டும்","மனித சக்தி"],ans:1,exp:"விரைவு சார்ஜிங் (Fast Charging) மூலம் மின்சார வாகனங்களின் சார்ஜிங் நேரம் குறைக்கப்படுகிறது."},
+  {domain:"Tamil",badge:"d-tamil",q:"வேளாண்மையில் 'மண் பரிசோதனை' ஏன் முக்கியமானது?",opts:["மண்ணின் நிறத்தை அறிய","மண்ணுக்கு தேவையான உரத்தின் அளவை தீர்மானிக்க","மண்ணில் தண்ணீர் இருக்கிறதா என அறிய","மண்ணின் எடை அறிய"],ans:1,exp:"மண் பரிசோதனை மூலம் மண்ணுக்கு தேவையான உரத்தின் சரியான அளவை தீர்மானிக்க முடியும்."},
+  {domain:"Tamil",badge:"d-tamil",q:"மின்சார வாகனங்கள் சுற்றுச்சூழலுக்கு எவ்வாறு உதவுகின்றன?",opts:["அதிக சப்தம் எழுப்புகின்றன","புகை வெளியிடுவதில்லை, காற்று மாசை குறைக்கின்றன","அதிக எரிபொருள் பயன்படுத்துகின்றன","வேகமாக ஓடுகின்றன"],ans:1,exp:"மின்சார வாகனங்கள் புகை வெளியிடுவதில்லை, எனவே காற்று மாசை குறைக்கின்றன."}
+];
+
+let current=0, score=0, answered=false, timerInt=null, timeLeft=45;
+let tabViolations=0, disqualified=false, quizStarted=false;
+let domainScores={Maths:[0,0],Physics:[0,0],Chemistry:[0,0],English:[0,0],Tamil:[0,0]};
+let participantName='', participantTeam='', participantKey='';
+
+function submitName(){
+  const n=document.getElementById('name-input').value.trim();
+  const t=document.getElementById('team-input').value.trim();
+  const err=document.getElementById('modal-err');
+  if(!n){ err.style.display='block'; err.textContent='Please enter your name.'; return; }
+  if(!t){ err.style.display='block'; err.textContent='Please enter your team / roll number.'; return; }
+  err.style.display='none';
+  participantName=n; participantTeam=t;
+  participantKey='lb:'+t.replace(/\s+/g,'_').toLowerCase();
+  document.getElementById('modal-screen').style.display='none';
+  document.getElementById('start-screen').style.display='block';
+  document.getElementById('welcome-name').textContent='Hello, '+n+' ('+t+')';
+}
+
+function startQuiz(){
+  document.getElementById('start-screen').style.display='none';
+  document.getElementById('quiz-screen').style.display='block';
+  quizStarted=true;
+  setupAntiCheat();
+  renderQuestion();
+}
+
+function setupAntiCheat(){
+  document.addEventListener('visibilitychange',handleVisibility);
+  document.addEventListener('contextmenu',e=>e.preventDefault());
+  document.addEventListener('keydown',blockKeys);
+  document.addEventListener('copy',e=>e.preventDefault());
+  document.addEventListener('cut',e=>e.preventDefault());
+  document.addEventListener('paste',e=>e.preventDefault());
+  document.addEventListener('selectstart',e=>e.preventDefault());
+  window.addEventListener('blur',handleBlur);
+}
+
+function handleVisibility(){ if(!quizStarted||disqualified) return; if(document.hidden) registerViolation('Tab switch detected'); }
+function handleBlur(){ if(!quizStarted||disqualified) return; registerViolation('Window focus lost'); }
+
+function blockKeys(e){
+  if(!quizStarted) return;
+  const b=[e.key==='PrintScreen',(e.ctrlKey||e.metaKey)&&['c','x','u','s','p','a'].includes(e.key.toLowerCase()),e.key==='F12',(e.ctrlKey&&e.shiftKey&&['i','j','c'].includes(e.key.toLowerCase()))];
+  if(b.some(Boolean)) e.preventDefault();
+}
+
+function registerViolation(reason){
+  if(disqualified) return;
+  tabViolations++;
+  if(tabViolations>=3){ disqualifyUser(); return; }
+  clearInterval(timerInt);
+  const screen=document.getElementById('quiz-screen');
+  screen.innerHTML=`<div class="warning-overlay"><h3>Warning ${tabViolations}/3 — Malpractice Detected</h3><p>${reason}</p><p style="margin-top:6px;font-size:12px;">Timer reset. One more violation = disqualification.</p></div><div id="q-area"></div>`;
+  renderQuestionInto(document.getElementById('q-area'));
+  timeLeft=45; startTimer();
+}
+
+function disqualifyUser(){
+  disqualified=true; quizStarted=false; clearInterval(timerInt);
+  document.getElementById('quiz-screen').innerHTML=`<div class="disqualified"><h2>Disqualified</h2><p>3 malpractice violations recorded for <strong>${participantName}</strong>.</p><p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1.5rem;">Please inform the quiz coordinator.</p><button class="btn btn-primary" onclick="location.reload()">Restart</button></div>`;
+}
+
+function renderQuestion(){
+  answered=false; timeLeft=45;
+  const screen=document.getElementById('quiz-screen');
+  const wrap=tabViolations>0?`<div class="tab-warn">Warnings: ${tabViolations}/3 active</div><div id="q-area"></div>`:`<div id="q-area"></div>`;
+  screen.innerHTML=wrap;
+  renderQuestionInto(document.getElementById('q-area'));
+  startTimer();
+}
+
+function renderQuestionInto(el){
+  const q=questions[current];
+  domainScores[q.domain][1]++;
+  el.innerHTML=`
+    <div class="header"><h2>BASICS'26 Preliminary Quiz</h2><p>Question ${current+1} of ${questions.length}</p></div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${Math.round(current/questions.length*100)}%"></div></div>
+    <div class="meta-row">
+      <span><span class="domain-badge ${q.badge}">${q.domain}</span></span>
+      <span class="timer-chip" id="timer-chip">&#9201; ${timeLeft}s</span>
+    </div>
+    <div class="question-card">
+      <div class="question-text">${current+1}. ${q.q}</div>
+      <div class="options" id="opts">${q.opts.map((o,i)=>`<button class="option-btn" onclick="choose(${i})" id="opt${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>
+      <div id="explain" style="display:none;"></div>
+    </div>
+    <div class="nav-row">
+      <span style="font-size:13px;color:var(--color-text-secondary);">Score: ${score}/${current} &nbsp;|&nbsp; <span class="warn-count">Warnings: ${tabViolations}/3</span></span>
+      <button class="btn btn-primary" id="next-btn" onclick="nextQ()" style="display:none;">Next</button>
+    </div>`;
+}
+
+function startTimer(){
+  clearInterval(timerInt);
+  timerInt=setInterval(()=>{
+    timeLeft--;
+    const chip=document.getElementById('timer-chip');
+    if(chip){ chip.textContent=`⏱ ${timeLeft}s`; if(timeLeft<=10) chip.classList.add('urgent'); }
+    if(timeLeft<=0){ clearInterval(timerInt); if(!answered) autoTimeout(); }
+  },1000);
+}
+
+function autoTimeout(){
+  if(answered) return;
+  answered=true;
+  const q=questions[current];
+  const b=document.getElementById(`opt${q.ans}`);
+  if(b) b.classList.add('correct');
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+  showExplain();
+  const nb=document.getElementById('next-btn');
+  if(nb) nb.style.display='inline-block';
+}
+
+function choose(i){
+  if(answered||disqualified) return;
+  answered=true; clearInterval(timerInt);
+  const q=questions[current];
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+  const chosen=document.getElementById(`opt${i}`);
+  const correct=document.getElementById(`opt${q.ans}`);
+  if(chosen) chosen.classList.add(i===q.ans?'correct':'wrong');
+  if(i!==q.ans&&correct) correct.classList.add('correct');
+  if(i===q.ans){ score++; domainScores[q.domain][0]++; }
+  showExplain();
+  const nb=document.getElementById('next-btn');
+  if(nb) nb.style.display='inline-block';
+}
+
+function showExplain(){
+  const q=questions[current];
+  const el=document.getElementById('explain');
+  if(el){ el.style.display='block'; el.innerHTML=`<div class="explain">Explanation: ${q.exp}</div>`; }
+}
+
+function nextQ(){
+  current++;
+  if(current>=questions.length) finishQuiz();
+  else renderQuestion();
+}
+
+async function finishQuiz(){
+  clearInterval(timerInt); quizStarted=false;
+  const pct=Math.round(score/questions.length*100);
+  const ts=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const entry={ name:participantName, team:participantTeam, score, total:questions.length, pct, warnings:tabViolations, time:ts };
+  document.getElementById('quiz-screen').style.display='none';
+  const rs=document.getElementById('result-screen');
+  rs.style.display='block';
+  let verdict=pct>=80?"Outstanding!":pct>=60?"Well done!":pct>=40?"Keep practicing":"Better luck next time";
+  rs.innerHTML=`
+    <div class="result-card">
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:4px;">${participantName} — ${participantTeam}</div>
+      <div class="score-big">${score}<span style="font-size:24px;color:var(--color-text-secondary)">/${questions.length}</span></div>
+      <div class="score-label">${pct}% · ${verdict}</div>
+      ${tabViolations>0?`<p style="font-size:12px;color:#A32D2D;margin-bottom:0.75rem;">${tabViolations} malpractice warning(s) recorded</p>`:''}
+      <div class="domain-scores">
+        ${Object.entries(domainScores).map(([d,[g,t]])=>`<div class="ds-card"><div class="ds-name">${d}</div><div class="ds-val">${g}/${t}</div></div>`).join('')}
+      </div>
+      <p class="saving-chip" id="save-status">Saving score to leaderboard...</p>
+    </div>
+    <div id="lb-here"></div>`;
+  await saveScore(entry);
+  document.getElementById('save-status').textContent='Score saved!';
+  await renderLbInto(document.getElementById('lb-here'), participantKey);
+}
+
+// ─── Google Apps Script Web App URL ───────────────────────────────────────────
+// STEP 1: Open your Google Sheet → Extensions → Apps Script
+// STEP 2: Paste the Apps Script code (provided in the README below) and deploy
+//         as a Web App (Execute as: Me, Access: Anyone)
+// STEP 3: Replace the placeholder below with your deployed Web App URL
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwljqfzr1tZXOuYMgBpMXDN9CzT4nQH8V3BkMnsN4cjj5PcYGBWkKADVE9zld_s8Gk-/exec';
+// ──────────────────────────────────────────────────────────────────────────────
+
+async function saveScore(entry){
+  // Also save to local storage as backup
+  try {
+    const existing = await window.storage.get(participantKey, true).catch(()=>null);
+    if(existing){
+      const prev=JSON.parse(existing.value);
+      if(entry.score<=prev.score){
+        // Still send to Sheets even if not a new high score (for record keeping)
+        sendToSheets(entry, false);
+        return;
+      }
+    }
+    await window.storage.set(participantKey, JSON.stringify(entry), true);
+  } catch(e){ console.error('Storage save error',e); }
+
+  // Send to Google Sheets
+  await sendToSheets(entry, true);
+}
+
+async function sendToSheets(entry, isHighScore){
+  if(!APPS_SCRIPT_URL || APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE'){
+    console.warn('Google Apps Script URL not configured. Scores saved locally only.');
+    return;
+  }
+  try {
+    const payload = {
+      name: entry.name,
+      team: entry.team,
+      score: entry.score,
+      total: entry.total,
+      pct: entry.pct,
+      warnings: entry.warnings,
+      time: entry.time,
+      maths: domainScores['Maths'][0]+'/'+domainScores['Maths'][1],
+      physics: domainScores['Physics'][0]+'/'+domainScores['Physics'][1],
+      chemistry: domainScores['Chemistry'][0]+'/'+domainScores['Chemistry'][1],
+      english: domainScores['English'][0]+'/'+domainScores['English'][1],
+      tamil: domainScores['Tamil'][0]+'/'+domainScores['Tamil'][1],
+      isHighScore: isHighScore,
+      timestamp: new Date().toISOString()
+    };
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    console.log('Score sent to Google Sheets.');
+  } catch(e){
+    console.error('Google Sheets save error:', e);
+  }
+}
+
+async function renderLbInto(container, myKey){
+  container.innerHTML=`<div class="lb-card"><div class="lb-title">Live Leaderboard <span style="font-size:12px;color:var(--color-text-secondary);">Loading...</span></div></div>`;
+  try {
+    const keys=await window.storage.list('lb:', true);
+    const entries=[];
+    for(const k of (keys.keys||[])){
+      try {
+        const r=await window.storage.get(k, true);
+        if(r) entries.push({key:k, ...JSON.parse(r.value)});
+      } catch(e){}
+    }
+    entries.sort((a,b)=>b.score-a.score||a.warnings-b.warnings);
+    const rows=entries.map((e,i)=>{
+      const isMe=e.key===myKey;
+      const rankLabel=i===0?`<span class="rank-gold">#1</span>`:i===1?`<span class="rank-silver">#2</span>`:i===2?`<span class="rank-bronze">#3</span>`:`<span>#${i+1}</span>`;
+      const bar=`<div class="pct-bar-wrap"><div class="pct-bar-fill" style="width:${e.pct}%"></div></div>`;
+      const warnBadge=e.warnings>0?`<span style="font-size:10px;color:#A32D2D;margin-left:4px;">(${e.warnings}w)</span>`:'';
+      return `<tr class="${isMe?'me':''}">
+        <td>${rankLabel}</td>
+        <td>${e.name}${warnBadge}</td>
+        <td style="color:var(--color-text-secondary);font-size:11px;">${e.team}</td>
+        <td style="font-weight:500;">${e.score}/${e.total}</td>
+        <td>${bar} ${e.pct}%</td>
+        <td style="color:var(--color-text-secondary);font-size:11px;">${e.time||''}</td>
+      </tr>`;
+    }).join('');
+
+    const sheetsLink = (!APPS_SCRIPT_URL || APPS_SCRIPT_URL==='YOUR_APPS_SCRIPT_WEB_APP_URL_HERE')
+      ? `<div style="margin-top:0.75rem;padding:8px 12px;background:#FAEEDA;border-radius:8px;font-size:12px;color:#633806;">⚠️ Google Sheets not yet connected. Configure <code>APPS_SCRIPT_URL</code> to enable live sync.</div>`
+      : `<div style="margin-top:0.75rem;font-size:12px;color:var(--color-text-secondary);text-align:center;">✅ Scores are being saved to <a href="https://docs.google.com/spreadsheets/d/1oZmlepKY7klvHr-p4LRCDqW6EuYevfsfVgrdA5JVAio/edit" target="_blank" style="color:#185FA5;">Google Sheets</a></div>`;
+
+    container.innerHTML=`
+      <div class="lb-card">
+        <div class="lb-title">Live Leaderboard <span style="font-size:12px;color:var(--color-text-secondary);">${entries.length} participant${entries.length!==1?'s':''}</span></div>
+        ${entries.length===0?'<div class="lb-empty">No scores yet. Be the first!</div>':`
+        <table class="lb-table">
+          <thead><tr><th>Rank</th><th>Name</th><th>Team/Roll</th><th>Score</th><th>Percentage</th><th>Time</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`}
+        ${sheetsLink}
+        <div style="margin-top:1rem;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn" onclick="refreshLb()">Refresh</button>
+          <button class="btn btn-primary" onclick="location.reload()">New Attempt</button>
+        </div>
+      </div>`;
+  } catch(e){
+    container.innerHTML=`<div class="lb-card"><div class="lb-empty">Leaderboard unavailable.</div></div>`;
+  }
+}
+
+async function showLeaderboard(fromStart){
+  if(fromStart){
+    document.getElementById('start-screen').style.display='none';
+    document.getElementById('lb-screen').style.display='block';
+    document.getElementById('lb-screen').innerHTML=`<p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem;">Loading leaderboard...</p>`;
+    await renderLbInto(document.getElementById('lb-screen'), participantKey);
+    const back=document.createElement('button');
+    back.className='btn'; back.textContent='Back'; back.style.marginTop='1rem';
+    back.onclick=()=>{ document.getElementById('lb-screen').style.display='none'; document.getElementById('start-screen').style.display='block'; };
+    document.getElementById('lb-screen').appendChild(back);
+  }
+}
+
+async function refreshLb(){
+  const c=document.querySelector('#lb-here')||document.getElementById('lb-screen');
+  if(c) await renderLbInto(c, participantKey);
+}
+</script>
